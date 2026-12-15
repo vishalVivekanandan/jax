@@ -103,6 +103,30 @@ def test_inlined_func_call():
     print(module.operation.print(enable_debug_info=True))
 
 
+def test_inlined_func_call_explicit_loc():
+  # CHECK: --- test_inlined_func_call_explicit_loc
+  print("--- test_inlined_func_call_explicit_loc")
+  ctx = mlir.make_ir_context()
+  loc = ir.Location.unknown(context=ctx)
+  with ctx, loc:
+    module = ir.Module.create()
+    i32 = ir.IntegerType.get_signless(32)
+    with ir.InsertionPoint(module.body):
+      callee = func_dialect.FuncOp("callee", ([i32], [i32]))
+      callee_block = callee.add_entry_block()
+      with ir.InsertionPoint(callee_block):
+        func_dialect.ReturnOp([callee_block.arguments[0]])
+      caller = func_dialect.FuncOp("caller", ([i32], [i32]))
+      caller_block = caller.add_entry_block()
+  # Only an insertion point is active here; the location is passed
+  # explicitly instead of through a `with ir.Location` block.
+  with ctx, ir.InsertionPoint(caller_block):
+    results = _jax_mlir_ext.inlined_func_call(
+        callee.operation, [caller_block.arguments[0]], loc=loc)
+  # CHECK: inlined 1 result(s)
+  print(f"inlined {len(results)} result(s)")
+
+
 def test_traceback_to_location():
   def f():
     return g()
@@ -158,6 +182,7 @@ def test_arith_constant():
 
 def main(_):
   test_inlined_func_call()
+  test_inlined_func_call_explicit_loc()
   test_traceback_to_location()
   test_arith_constant()
 

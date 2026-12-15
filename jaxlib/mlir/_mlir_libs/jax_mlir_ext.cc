@@ -236,8 +236,9 @@ nb::object InlinedCall(PyOperation& callee, nb::sequence args,
   ParseLocation(parent_base_loc, parent_op_type, parent_op_name);
 
   std::optional<nb::list> return_values;
-  PyLocation* default_loc = PyThreadContextEntry::getDefaultLocation();
-  PyMlirContextRef context_ref = default_loc->getContext();
+  // Use the callee's context: there may be no default location when `loc` is
+  // passed explicitly.
+  PyMlirContextRef context_ref = callee.getContext();
 
   for (mlir::Operation& op : body_block.getOperations()) {
     if (llvm::isa<mlir::func::ReturnOp>(op)) {
