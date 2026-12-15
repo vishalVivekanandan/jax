@@ -1118,16 +1118,13 @@ void RegisterWeakrefLruCache(nb::module_& m) {
                       WeakKey::Make({&ptr, 1}, cache.weakref_callback()));
                 } else {
                   if (!nb::isinstance<nb::tuple>(weakref_key)) {
-                    PyErr_SetString(PyExc_TypeError,
-                                    "evict_weakref expects a tuple of weak "
-                                    "keys for multi-weakref cache");
-                    return;
+                    throw nb::type_error(
+                        "evict_weakref expects a tuple of weak keys for "
+                        "multi-weakref cache");
                   }
                   nb::tuple t = nb::cast<nb::tuple>(weakref_key);
                   if (t.size() != cache.num_weak_keys()) {
-                    PyErr_SetString(PyExc_ValueError,
-                                    "Incorrect number of weak keys");
-                    return;
+                    throw nb::value_error("Incorrect number of weak keys");
                   }
                   absl::InlinedVector<PyObject*, 2> ptrs;
                   for (auto item : t) {

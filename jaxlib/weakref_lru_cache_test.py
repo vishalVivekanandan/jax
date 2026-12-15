@@ -546,6 +546,18 @@ class WeakrefLRUCacheTest(parameterized.TestCase):
     self.assertEqual(info.misses, 2)
     self.assertEqual(info.hits, 1)
 
+  def testEvictWeakrefValidatesMultiWeakrefKey(self):
+    class WRKey:
+      pass
+
+    cache = weakref_lru_cache.weakref_lru_cache(
+        lambda: None, lambda x, y, z: z, 2048, num_weakrefs=2
+    )
+    with self.assertRaisesRegex(TypeError, "expects a tuple of weak keys"):
+      cache.evict_weakref(WRKey())
+    with self.assertRaisesRegex(ValueError, "Incorrect number of weak keys"):
+      cache.evict_weakref((WRKey(),))
+
   def testMemoryLeakWithMultipleStrongKeys(self):
     class WRKey:
       pass
