@@ -112,6 +112,10 @@ class JaxprStatsTest(jtu.JaxTestCase):
         {'sampleType', 'sample', 'stringTable', 'location', 'function', 'comment'},
         set(profile.keys()))
 
+  def test_pprof_profile_to_json_rejects_malformed_proto(self):
+    with self.assertRaisesRegex(RuntimeError, "Failed to parse"):
+      _jax.pprof_profile_to_json(b"\xff\xff\xff")
+
   def test_all_eqns_with_traceback(self):
     @jit
     def g(x):
