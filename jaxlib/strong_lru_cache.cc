@@ -410,16 +410,12 @@ PyObject* StrongLRUCache::Call(PyObject* self_obj,
       entry = std::make_shared<StrongCacheEntry>(this, key);
       it->second = entry;
       shard->misses++;
-      if (lru_maxsize_ > 0) {
-        PushFront(shard_idx, entry.get());
-      }
+      PushFront(shard_idx, entry.get());
     } else {
       entry = it->second;
       if (entry->completed.HasBeenNotified()) {
         if (entry->result.is_valid()) {
-          if (lru_maxsize_ > 0) {
-            MoveToFront(shard_idx, entry.get());
-          }
+          MoveToFront(shard_idx, entry.get());
           return entry->result.inc_ref().ptr();
         }
       } else {

@@ -916,6 +916,24 @@ class StrongLRUCacheTest(absltest.TestCase):
     cache.cache_clear()
     self.assertEqual(len(cache.cache_keys()), 0)
 
+  def testUnboundedCacheTracksEntries(self):
+    calls = []
+
+    def f(x):
+      calls.append(x)
+      if len(calls) == 1:
+        raise ValueError("first call fails")
+      return x
+
+    cache = weakref_lru_cache.strong_lru_cache(f, lambda: None, None)
+    with self.assertRaises(ValueError):
+      cache(1)
+    self.assertEqual(cache(1), 1)
+    self.assertEqual(cache(1), 1)
+    self.assertEqual(calls, [1, 1])
+    self.assertEqual(cache.cache_info().currsize, 1)
+    self.assertLen(cache.cache_keys(), 1)
+
   def testEvictionIsLRU(self):
     cache = weakref_lru_cache.strong_lru_cache(
         lambda x: x, lambda: None, 2, num_shards=1
