@@ -209,7 +209,12 @@ void BuildXlaCompilerSubmodule(nb::module_& m) {
              }
              CompileOptionsProto result;
              nb::bytes serialized = nb::cast<nb::bytes>(t[0]);
-             result.ParseFromArray(serialized.c_str(), serialized.size());
+             if (!result.ParseFromArray(serialized.c_str(),
+                                        serialized.size())) {
+               throw XlaRuntimeError(
+                   "Malformed pickled CompileOptions: could not parse "
+                   "CompileOptionsProto");
+             }
              new (self) CompileOptions(
                  ValueOrThrow(CompileOptions::FromProto(result)));
            })
@@ -228,7 +233,10 @@ void BuildXlaCompilerSubmodule(nb::module_& m) {
       .def_static("ParseFromString",
                   [](nb::bytes s) {
                     CompileOptionsProto result;
-                    result.ParseFromArray(s.c_str(), s.size());
+                    if (!result.ParseFromArray(s.c_str(), s.size())) {
+                      throw XlaRuntimeError(
+                          "Could not parse CompileOptionsProto");
+                    }
                     return ValueOrThrow(CompileOptions::FromProto(result));
                   })
       .def_rw("argument_layouts", &CompileOptions::argument_layouts)
@@ -480,8 +488,11 @@ void BuildXlaCompilerSubmodule(nb::module_& m) {
            [](ExecutableBuildOptions& options,
               const nb::bytes& serialized_proto) {
              xla::CompilationEnvironmentsProto env_proto;
-             env_proto.ParseFromArray(serialized_proto.c_str(),
-                                      serialized_proto.size());
+             if (!env_proto.ParseFromArray(serialized_proto.c_str(),
+                                           serialized_proto.size())) {
+               throw XlaRuntimeError(
+                   "Could not parse CompilationEnvironmentsProto");
+             }
              auto comp_envs = xla::ValueOrThrow(
                  xla::CompilationEnvironments::CreateFromProto(env_proto));
              *options.mutable_comp_envs() = std::move(*comp_envs);

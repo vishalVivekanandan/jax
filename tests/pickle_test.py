@@ -249,5 +249,13 @@ class PickleTest(jtu.JaxTestCase):
         uninit = xc.CompileOptions.__new__(xc.CompileOptions)
         uninit.__setstate__(bad_state)
 
+  def test_compile_options_rejects_malformed_proto(self):
+    bad = b"\xff\xff\xff"
+    with self.assertRaises(RuntimeError):
+      xc.CompileOptions.ParseFromString(bad)
+    with self.assertRaises(RuntimeError):
+      uninit = xc.CompileOptions.__new__(xc.CompileOptions)
+      uninit.__setstate__((bad,))
+
 if __name__ == "__main__":
   absltest.main(testLoader=jtu.JaxTestLoader())
