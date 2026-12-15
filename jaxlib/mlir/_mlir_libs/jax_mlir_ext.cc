@@ -211,7 +211,7 @@ nb::object InlinedCall(PyOperation& callee, nb::sequence args,
   if (body_block.getNumArguments() != unwrapped_args.size()) {
     throw nb::value_error(
         absl::StrFormat("expected callee to have %zu arguments, got %zu",
-                        unwrapped_args.size(), body_block.getNumArguments())
+                        body_block.getNumArguments(), unwrapped_args.size())
             .c_str());
   }
 

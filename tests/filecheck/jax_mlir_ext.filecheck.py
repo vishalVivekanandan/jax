@@ -103,6 +103,29 @@ def test_inlined_func_call():
     print(module.operation.print(enable_debug_info=True))
 
 
+def test_inlined_func_call_arity_mismatch():
+  # CHECK: --- test_inlined_func_call_arity_mismatch
+  print("--- test_inlined_func_call_arity_mismatch")
+  ctx = mlir.make_ir_context()
+  with ctx, ir.Location.unknown():
+    module = ir.Module.create()
+    i32 = ir.IntegerType.get_signless(32)
+    with ir.InsertionPoint(module.body):
+      callee = func_dialect.FuncOp("callee", ([i32, i32], [i32]))
+      callee_block = callee.add_entry_block()
+      with ir.InsertionPoint(callee_block):
+        func_dialect.ReturnOp([callee_block.arguments[0]])
+      caller = func_dialect.FuncOp("caller", ([i32], [i32]))
+      caller_block = caller.add_entry_block()
+    with ir.InsertionPoint(caller_block):
+      try:
+        _jax_mlir_ext.inlined_func_call(
+            callee.operation, [caller_block.arguments[0]])
+      except ValueError as e:
+        # CHECK: expected callee to have 2 arguments, got 1
+        print(e)
+
+
 def test_traceback_to_location():
   def f():
     return g()
@@ -158,6 +181,7 @@ def test_arith_constant():
 
 def main(_):
   test_inlined_func_call()
+  test_inlined_func_call_arity_mismatch()
   test_traceback_to_location()
   test_arith_constant()
 
