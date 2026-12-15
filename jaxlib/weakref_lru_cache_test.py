@@ -546,6 +546,13 @@ class WeakrefLRUCacheTest(parameterized.TestCase):
     self.assertEqual(info.misses, 2)
     self.assertEqual(info.hits, 1)
 
+  def testRejectsNonPositiveNumWeakrefs(self):
+    for num_weakrefs in (0, -1):
+      with self.assertRaisesRegex(ValueError, "num_weakrefs must be positive"):
+        weakref_lru_cache.weakref_lru_cache(
+            lambda: None, lambda x: x, 2048, num_weakrefs=num_weakrefs
+        )
+
   def testMemoryLeakWithMultipleStrongKeys(self):
     class WRKey:
       pass

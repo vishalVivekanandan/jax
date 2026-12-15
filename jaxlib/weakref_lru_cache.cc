@@ -805,6 +805,9 @@ class WeakrefLRUCache : public WeakrefLRUCacheBase {
 /*static*/ nb_class_ptr<WeakrefLRUCache> WeakrefLRUCache::Create(
     nb::callable cache_context_fn, nb::callable fn, int64_t maxsize,
     std::optional<nb::callable> explain, int num_weak_keys) {
+  if (num_weak_keys < 1) {
+    throw std::invalid_argument("num_weakrefs must be positive");
+  }
   auto self = make_nb_class<WeakrefLRUCache>(cache_context_fn, fn, maxsize,
                                              explain, num_weak_keys);
   self->weakref_callback_ = nb::cpp_function(
