@@ -160,6 +160,13 @@ class PyTreeTest(parameterized.TestCase):
           registry, _proto_treedef(nodes, interned_strings)
       )
 
+  def testDeserializeProtoRejectsForest(self):
+    # Two root-level leaves with no parent node are not a single tree.
+    with self.assertRaisesRegex(ValueError, "Malformed PyTreeDef"):
+      pytree.PyTreeDef.deserialize_using_proto(
+          registry, _proto_treedef([_LEAF_NODE, _LEAF_NODE])
+      )
+
   def testComposeRejectsBadArity(self):
     # compose() recomputes the cached counts, so it must reject a traversal
     # restored from a pickle whose root claims children it does not have.

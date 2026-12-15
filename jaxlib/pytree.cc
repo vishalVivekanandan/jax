@@ -1717,6 +1717,12 @@ nb_class_ptr<PyTreeDef> PyTreeDef::DeserializeFrom(
     }
   }
   result->SetNumLeavesAndNumNodes();
+  if (!result->traversal_.empty() &&
+      result->traversal_.back().num_nodes !=
+          static_cast<int>(result->traversal_.size())) {
+    throw std::invalid_argument(
+        "Malformed PyTreeDef: traversal does not form a single tree.");
+  }
   return result;
 }
 
