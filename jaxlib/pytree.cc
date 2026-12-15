@@ -190,7 +190,8 @@ PyTreeRegistry::Registration::ToIterableWithKeys(nb::handle o) const {
         key_leaf_pair_tuple.size() != 2) {
       throw std::invalid_argument(absl::StrCat(
           "The to_iterable_with_keys function for a custom PyTree node should "
-          "return a (key_leaf_pairs, aux_data) tuple where 'child",
+          "return a (key_leaf_pairs, aux_data) tuple where each element of "
+          "'key_leaf_pairs' is a (key, leaf) pair, got ",
           nb::cast<std::string_view>(nb::repr(key_leaf_pair))));
     }
     result.push_back(std::make_pair(nb::borrow(key_leaf_pair_tuple[0]),

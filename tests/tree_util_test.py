@@ -983,6 +983,22 @@ class TreeTest(jtu.JaxTestCase):
         ],
     )
 
+  def testFlattenWithPathRejectsNonPairKeyLeaf(self):
+    class NotPairs:
+      pass
+
+    tree_util.register_pytree_with_keys(
+        NotPairs,
+        lambda _: ([1, 2], None),  # Leaves instead of (key, leaf) pairs.
+        lambda _, children: NotPairs(),
+        lambda _: ([1, 2], None),
+    )
+    with self.assertRaisesRegex(
+        ValueError,
+        r"each element of 'key_leaf_pairs' is a \(key, leaf\) pair, got 1",
+    ):
+      tree_util.tree_flatten_with_path(NotPairs())
+
   def testFlattenWithPathDefaultDict(self):
     d = collections.defaultdict(int, {"b": 2, "a": 1, "c": {"b": 2, "a": 1}})
     leaves, treedef = tree_util.tree_flatten_with_path(d)
