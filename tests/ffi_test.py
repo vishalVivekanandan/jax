@@ -32,6 +32,7 @@ from jax._src import test_util as jtu
 from jax._src.interpreters import mlir
 from jax._src.layout import Layout
 from jax._src.lib import lapack
+from jax._src.lib import xla_client
 from jax._src.lib.mlir.dialects import hlo
 from jax._src.lax import linalg as lax_linalg_internal
 from jax._src.shard_map import shard_map
@@ -54,6 +55,19 @@ class FfiTest(jtu.JaxTestCase):
     base_dir = os.path.join(jax.ffi.include_dir(), "xla", "ffi", "api")
     for header in ["c_api.h", "api.h", "ffi.h"]:
       self.assertTrue(os.path.exists(os.path.join(base_dir, header)))
+
+  def test_custom_call_targets_exports_all_stages(self):
+    # Registrations are queued until the CPU client exists.
+    jax.devices("cpu")
+    targets = xla_client.custom_call_targets("cpu")
+    execute = next(
+        stages["execute"] for stages in targets.values()
+        if isinstance(stages, dict) and "execute" in stages)
+    name = "ffi_test_custom_call_targets_exports_all_stages"
+    jax.ffi.register_ffi_target(
+        name, {"instantiate": execute, "execute": execute}, platform="cpu")
+    stages = xla_client.custom_call_targets("cpu")[name]
+    self.assertEqual(set(stages), {"instantiate", "execute"})
 
   @parameterized.parameters([
     (tuple(range(3)), tuple(range(3))),

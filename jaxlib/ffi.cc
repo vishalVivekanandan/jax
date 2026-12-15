@@ -547,6 +547,7 @@ void RegisterFfiApis(nb::module_& m) {
                   nb::capsule(reinterpret_cast<void*>(h));
             }
           };
+          export_handler("instantiate", registration.bundle.instantiate);
           export_handler("prepare", registration.bundle.prepare);
           export_handler("initialize", registration.bundle.initialize);
           export_handler("execute", registration.bundle.execute);
