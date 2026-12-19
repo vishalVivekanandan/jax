@@ -445,8 +445,15 @@ class ufunc:
       return a.at[indices].set(self(a.at[indices].get(), *args))
 
     if args:
-      arg = _broadcast_to(args[0], (*shape, *args[0].shape[len(shape):]))
-      args = (arg.reshape(math.prod(shape), *args[0].shape[len(shape):]),)
+      # The operand broadcasts against a[indices], whose shape is the shape of
+      # the indices followed by that of the window selected by a single index.
+      window_shape = (*(len(range(*idx.indices(size)))
+                        for idx, size in zip(indices, a.shape)
+                        if isinstance(idx, slice)), *a.shape[len(indices):])
+      arg = _broadcast_to(args[0], (*shape, *window_shape))
+      args = (arg.reshape(math.prod(shape), *window_shape),)
+    if math.prod(shape) == 0:
+      return a
     indices = [idx if isinstance(idx, slice) else _broadcast_to(idx, shape).ravel() for idx in indices]
 
     def scan_fun(carry, x):

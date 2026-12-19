@@ -573,6 +573,38 @@ class LaxNumpyUfuncTests(jtu.JaxTestCase):
     self._CompileAndCheck(jnp_fun, args_maker)
 
   @jtu.sample_product(
+      [{'idx_shapes': idx_shapes, 'val_shape': val_shape}
+       for idx_shapes, val_shapes in [
+           (((3,),), [(), (4,), (3, 1), (1, 4), (3, 4)]),
+           (((2, 3),), [(4,), (3, 1), (3, 4), (2, 1, 1)]),
+           (((0,),), [(), (4,), (0, 4)]),
+           (((3,), (3,)), [(), (3,)]),
+           (((2, 1), (3,)), [(3,), (2, 1)]),
+       ]
+       for val_shape in val_shapes],
+      name=['add', 'maximum', 'logaddexp'],
+  )
+  def test_binary_ufunc_at_broadcasting(self, name, idx_shapes, val_shape):
+    rng = jtu.rand_default(self.rng())
+    idx_rng = jtu.rand_int(self.rng(), low=0, high=4)
+    args_maker = lambda: [rng((5, 4), 'float32'),
+                          tuple(idx_rng(s, 'int32') for s in idx_shapes),
+                          rng(val_shape, 'float32')]
+    def np_fun(x, idx, y):
+      x_copy = x.copy()
+      getattr(np, name).at(x_copy, idx, y)
+      return x_copy
+    jnp_fun = partial(getattr(jnp, name).at, inplace=False)
+
+    self._CheckAgainstNumpy(jnp_fun, np_fun, args_maker, tol=1E-4)
+    self._CompileAndCheck(jnp_fun, args_maker)
+
+  def test_binary_ufunc_at_invalid_broadcasting(self):
+    for idx in [jnp.array([0, 1, 2]), jnp.array([], dtype=int)]:
+      with self.assertRaisesRegex(ValueError, "Incompatible .* broadcasting"):
+        jnp.maximum.at(jnp.ones((5, 4)), idx, jnp.ones(3), inplace=False)
+
+  @jtu.sample_product(
       SCALAR_FUNCS,
       [{'shape': shape, 'axis': axis}
        for shape in all_shapes
