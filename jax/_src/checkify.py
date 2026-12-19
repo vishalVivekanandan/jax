@@ -701,17 +701,17 @@ def scatter_error_check(prim, ctx: CheckifyContext, error, enabled_errors,
       indices_are_sorted=indices_are_sorted, unique_indices=unique_indices,
       mode=mode, out_sharding=out_sharding)
 
-  if OOBError not in enabled_errors:
-    return error, out
-
-  out_of_bounds, payload = scatter_oob(operand, indices, updates, dimension_numbers)
-  oob_error = OOBError(get_traceback(), prim.name, operand.shape, payload)
-  error = assert_func(ctx, error, out_of_bounds, oob_error)
+  if OOBError in enabled_errors:
+    out_of_bounds, payload = scatter_oob(operand, indices, updates, dimension_numbers)
+    oob_error = OOBError(get_traceback(), prim.name, operand.shape, payload)
+    error = assert_func(ctx, error, out_of_bounds, oob_error)
   error = check_nans(prim, ctx, error, enabled_errors, out)
   return error, out
 error_checks[lax.scatter_p] = functools.partial(scatter_error_check, lax.scatter_p)
 error_checks[lax.scatter_add_p] = functools.partial(scatter_error_check,
                                                     lax.scatter_add_p)
+error_checks[lax.scatter_sub_p] = functools.partial(scatter_error_check,
+                                                    lax.scatter_sub_p)
 error_checks[lax.scatter_mul_p] = functools.partial(scatter_error_check,
                                                     lax.scatter_mul_p)
 error_checks[lax.scatter_min_p] = functools.partial(scatter_error_check,
