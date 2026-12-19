@@ -119,6 +119,9 @@ When releasing, please add the new-release-boilerplate to docs/pallas/CHANGELOG.
     reverse mode when used as the tangent solve of {func}`jax.lax.custom_root`
     or inside a {func}`jax.custom_jvp` rule, which previously raised
     `NotImplementedError` ({jax-issue}`#33872`, {jax-issue}`#5309`).
+  * Fixed {func}`jax.random.generalized_normal` and {func}`jax.random.ball`
+    returning exact zeros for large `p`. This changes the values drawn for a
+    fixed key.
 
 ## JAX 0.12.1 (November 18, 2026)
 

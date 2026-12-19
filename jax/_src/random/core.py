@@ -4216,10 +4216,14 @@ def generalized_normal(
 def _generalized_normal(key: Key, p, shape, dtype, out_sharding=None):
   sample_s = _sample_sharding("generalized_normal", shape, out_sharding, p)
   p, = _align_params(shape, sample_s, p)
-  keys = split(key)
-  g = gamma(keys[0], 1 / p, shape, dtype, out_sharding=sample_s)
-  r = rademacher(keys[1], shape, dtype, out_sharding=sample_s)
-  return r * g ** (1 / p)
+  keys = split(key, 3)
+  # |x| ** p has a Gamma(1 / p) distribution, but such samples underflow to zero
+  # for large p. Gamma(a) has the distribution of Gamma(a + 1) * U ** (1 / a)
+  # with U uniform on (0, 1), so |x| is Gamma(1 + 1 / p) ** (1 / p) * U instead.
+  g = gamma(keys[0], 1 + 1 / p, shape, dtype, out_sharding=sample_s)
+  e = exponential(keys[1], shape, dtype, out_sharding=sample_s)
+  r = rademacher(keys[2], shape, dtype, out_sharding=sample_s)
+  return r * g ** (1 / p) * jnp.exp(-e)
 
 def ball(
   key: Key | ArrayLike,  # TODO(jakevdp): make this Key
