@@ -46,6 +46,7 @@ from jax._src.interpreters import ad
 from jax._src.interpreters import batching
 from jax._src.interpreters import mlir
 from jax._src.interpreters import partial_eval as pe
+from jax._src.lax import linalg as lax_linalg
 from jax._src.partition_spec import PartitionSpec as P
 from jax._src.state.types import AbstractRef
 from jax._src.tree_util import tree_flatten
@@ -562,17 +563,27 @@ nan_primitives = [lax.acos_p, lax.acosh_p, lax.acospi_p, lax.add_p,
                   lax.cospi_p, lax.cumlogsumexp_p, lax.cummax_p, lax.cummin_p,
                   lax.cumprod_p, lax.cumsum_p, lax.digamma_p, lax.dot_general_p,
                   lax.erf_inv_p, lax.erf_p, lax.erfc_p, lax.exp_p, lax.exp2_p,
-                  lax.exp2m1_p, lax.expm1_p, lax.fft_p, lax.igamma_grad_a_p,
+                  lax.exp2m1_p, lax.expm1_p, lax.fft_p, lax.fma_p,
+                  lax.fmuladd_p, lax.igamma_grad_a_p,
                   lax.igamma_p, lax.igammac_p, lax.integer_pow_p, lax.lgamma_p,
                   lax.linear_solve_p, lax.log1p_p, lax.log2_p, lax.log2p1_p,
-                  lax.log_p, lax.logistic_p, lax.mul_p, lax.pad_p, lax.pow_p,
+                  lax.log_p, lax.logistic_p, lax.mul_p, lax.pad_p,
+                  lax.polygamma_p, lax.pow_p,
                   lax.psum_p,
                   lax.reduce_p, lax.reduce_prod_p, lax.reduce_sum_p,
                   lax.reduce_window_p, lax.reduce_window_sum_p,
                   lax.regularized_incomplete_beta_p, lax.rem_p,
                   lax.rng_uniform_p, lax.rsqrt_p, lax.sin_p, lax.sinh_p,
                   lax.sinpi_p, lax.sqrt_p, lax.sub_p, lax.tan_p, lax.tanh_p,
-                  lax.tanpi_p]
+                  lax.tanpi_p, lax.zeta_p,
+                  lax_linalg.cholesky_p, lax_linalg.cholesky_update_p,
+                  lax_linalg.eig_p, lax_linalg.eigh_p, lax_linalg.geqp3_p,
+                  lax_linalg.geqrf_p, lax_linalg.hessenberg_p,
+                  lax_linalg.householder_product_p, lax_linalg.lu_p,
+                  lax_linalg.ormqr_p, lax_linalg.qr_p, lax_linalg.schur_p,
+                  lax_linalg.svd_p, lax_linalg.symmetric_product_p,
+                  lax_linalg.triangular_solve_p, lax_linalg.tridiagonal_p,
+                  lax_linalg.tridiagonal_solve_p]
 
 for _prim in nan_primitives:
   error_checks[_prim] = functools.partial(nan_error_check, _prim)
