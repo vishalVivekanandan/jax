@@ -2538,6 +2538,26 @@ _POLY_SHAPE_TEST_HARNESSES = [
                     precision=None),
                 arg_descriptors=[RandArg((7, 3, 9, 10), _f32), RandArg((3, 3, 4, 5), _f32)],
                 polymorphic_shapes=["b, ...", None]),
+    PolyHarness("conv_general_dilated", "grad_1d_stride=1_valid",
+                jax.grad(lambda lhs, rhs: jnp.sum(lax.conv_general_dilated(
+                    lhs, rhs,
+                    window_strides=(1,),
+                    padding="VALID",
+                    dimension_numbers=("NWC", "WIO", "NWC")) ** 2),
+                         argnums=(0, 1)),
+                arg_descriptors=[RandArg((2, 13, 3), _f32), RandArg((4, 3, 5), _f32)],
+                polymorphic_shapes=["_, b, _", None],
+                tol=5e-5),
+    PolyHarness("conv_general_dilated", "grad_1d_stride=2_same",
+                jax.grad(lambda lhs, rhs: jnp.sum(lax.conv_general_dilated(
+                    lhs, rhs,
+                    window_strides=(2,),
+                    padding="SAME",
+                    dimension_numbers=("NWC", "WIO", "NWC")) ** 2),
+                         argnums=(0, 1)),
+                arg_descriptors=[RandArg((2, 13, 3), _f32), RandArg((4, 3, 5), _f32)],
+                polymorphic_shapes=["_, b, _", None],
+                tol=5e-5),
     [
       [
         PolyHarness(cum_name, "reduce_axis_poly",

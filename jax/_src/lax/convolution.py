@@ -165,7 +165,9 @@ def conv_general_dilated(
         window_strides, padding)
   else:
     try:
-      padding = tuple((operator.index(lo), operator.index(hi))
+      # The padding may be symbolic, e.g. in the transpose of a convolution with
+      # symbolic spatial dimensions.
+      padding = tuple((core.canonicalize_dim(lo), core.canonicalize_dim(hi))
                       for lo, hi in padding)
     except (ValueError, TypeError) as e:
       raise ValueError(
